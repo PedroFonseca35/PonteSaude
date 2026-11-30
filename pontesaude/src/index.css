@@ -394,3 +394,45 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+.dica.erro {
+  color: var(--erro);
+}
+
+.topbar-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.profissional {
+  margin: -12px 0 24px;
+  font-size: 0.9rem;
+}
+
+.pagina-login {
+  max-width: 440px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pagina-login .cartao {
+  text-align: left;
+}
+
+.login-titulo {
+  margin: 0 0 20px;
+  font-size: 1.3rem;
+}
+
+.botao-largo {
+  width: 100%;
+}

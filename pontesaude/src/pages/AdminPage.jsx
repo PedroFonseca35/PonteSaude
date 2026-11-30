@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { APP_NOME } from "../config/app";
-import { OCORRENCIAS_INICIAIS } from "../data/ocorrenciasMock";
 import { DISTRITOS, TIPOS_ALERTA, PRIORIDADES, STATUS } from "../data/constantes";
 import CardKpi from "../components/CardKpi";
 import ModalDetalhes from "../components/ModalDetalhes";
+import { listarOcorrencias, atualizarStatus } from "../services/ocorrencias";
+import { useAuth } from "../contexts/AuthContext";
+import { PAPEIS } from "../data/constantes";
 
 const CLASSE_PRIORIDADE = {
   Baixa: "baixa",
@@ -26,11 +28,23 @@ function formatarData(iso) {
 }
 
 export default function AdminPage() {
-  const [ocorrencias, setOcorrencias] = useState(OCORRENCIAS_INICIAIS);
+  const { perfil } = useAuth();
+  const [ocorrencias, setOcorrencias] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
   const [filtroDistrito, setFiltroDistrito] = useState("");
   const [filtroTipo, setFiltroTipo] = useState("");
   const [filtroPrioridade, setFiltroPrioridade] = useState("");
   const [selecionada, setSelecionada] = useState(null);
+  useEffect(() => {
+  listarOcorrencias()
+    .then(setOcorrencias)
+    .catch((e) => {
+      console.error(e);
+      setErro("Não foi possível carregar os alertas.");
+    })
+    .finally(() => setCarregando(false));
+}, []);
 
   const visiveis = useMemo(() => {
     return ocorrencias
@@ -44,11 +58,20 @@ export default function AdminPage() {
   const criticos = visiveis.filter((o) => o.prioridade === "Crítica").length;
   const resolvidos = visiveis.filter((o) => o.status === "Resolvido (Distrito)").length;
 
-  function alterarStatus(id, novoStatus) {
-    setOcorrencias((anterior) =>
-      anterior.map((o) => (o.id === id ? { ...o, status: novoStatus } : o))
-    );
+  async function alterarStatus(id, novoStatus) {
+  const anterior = ocorrencias;
+  setOcorrencias((lista) =>
+    lista.map((o) => (o.id === id ? { ...o, status: novoStatus } : o))
+  );
+
+  try {
+    await atualizarStatus(id, novoStatus);
+  } catch (e) {
+    console.error(e);
+    setOcorrencias(anterior);
+    setErro("Não foi possível atualizar o status. Tente novamente.");
   }
+}
 
   function limparFiltros() {
     setFiltroDistrito("");
@@ -136,6 +159,9 @@ export default function AdminPage() {
         <span className="dica">{visiveis.length} alerta(s) · mais recentes primeiro</span>
       </div>
 
+      {carregando && <p className="dica">Carregando alertas...</p>}
+      {erro && <p className="dica erro">{erro}</p>}
+
       <div className="tabela-wrapper">
         <table className="tabela">
           <thead>
@@ -177,7 +203,11 @@ export default function AdminPage() {
                     aria-label={`Alterar status do alerta em ${o.bairro}`}
                   >
                     {STATUS.map((s) => (
-                      <option key={s} value={s}>
+                      <option
+                        key={s}
+                        value={s}
+                        disabled={s === "Resolvido (Distrito)" && perfil.papel !== PAPEIS.GESTOR}
+                      >
                         {s}
                       </option>
                     ))}

@@ -1,4 +1,3 @@
-// Dados simulados para testar o painel. Depois serão substituídos pelo Supabase.
 export const OCORRENCIAS_INICIAIS = [
   { id: 1, distrito: "DS IV", bairro: "Torre", tipoAlerta: "Cobertura Vacinal", prioridade: "Crítica", status: "Pendente (ACS)", referencia: "Microárea 01, próximo à praça central", descricao: "Cobertura vacinal contra gripe abaixo da meta estabelecida pelo distrito.", dataCriacao: "2026-11-12T12:00:00" },
   { id: 2, distrito: "DS IV", bairro: "Várzea", tipoAlerta: "Demanda por Consultas", prioridade: "Baixa", status: "Pendente (ACS)", referencia: "Microárea 14, Loteamento Novo Horizonte", descricao: "Fila extensa para consultas de clínico geral, com mais de 40 pessoas aguardando.", dataCriacao: "2026-11-12T04:10:00" },

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { APP_NOME } from "../config/app";
 import { DISTRITOS, TIPOS_ALERTA, PRIORIDADES } from "../data/constantes";
+import { useAuth } from "../contexts/AuthContext";
+import { criarOcorrencia } from "../services/ocorrencias"
 
 const FORM_INICIAL = {
   distrito: "",
@@ -12,26 +14,30 @@ const FORM_INICIAL = {
 };
 
 export default function RegistroPage() {
+  const { perfil } = useAuth();
   const [form, setForm] = useState(FORM_INICIAL);
-
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
   function atualizar(campo, valor) {
     setForm((anterior) => ({ ...anterior, [campo]: valor }));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(e) {
+  e.preventDefault();
+  setEnviando(true);
+  setErro("");
 
-    const ocorrencia = {
-      ...form,
-      status: "Pendente (ACS)",
-      dataCriacao: new Date().toISOString(),
-    };
-
-    console.log("Ocorrência:", ocorrencia);
-
+  try {
+    await criarOcorrencia(form);
     alert("Alerta de campo registrado com sucesso!");
     setForm(FORM_INICIAL);
+  } catch (e) {
+    console.error(e);
+    setErro("Não foi possível enviar o alerta. Verifique a conexão e tente novamente.");
+  } finally {
+    setEnviando(false);
   }
+}
 
   return (
     <section className="pagina-registro">
@@ -43,7 +49,9 @@ export default function RegistroPage() {
 
       <form className="cartao" onSubmit={handleSubmit}>
         <h2 className="secao-rotulo">01 / Identificação territorial</h2>
-
+        <p className="profissional">
+          Profissional: <strong>{perfil.nome}</strong>
+        </p>
         <div className="linha">
           <label className="campo">
             Distrito Sanitário
@@ -135,8 +143,10 @@ export default function RegistroPage() {
           CPF ou diagnóstico individual.
         </p>
 
-        <button type="submit" className="botao-enviar">
-          Enviar Alerta de Campo
+        {erro && <p className="dica erro">{erro}</p>}
+
+        <button type="submit" className="botao-enviar" disabled={enviando}>
+          {enviando ? "Enviando..." : "Enviar Alerta de Campo"}
         </button>
       </form>
     </section>
