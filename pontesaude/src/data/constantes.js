@@ -22,3 +22,11 @@ export const TIPOS_ALERTA = [
 export const PRIORIDADES = ["Baixa", "Média", "Alta", "Crítica"];
 
 export const STATUS = ["Pendente (ACS)", "Em Triagem (USF)", "Resolvido (Distrito)"];
+
+export const PAPEIS = {
+  ACS: "ACS",
+  COORDENADOR: "Coordenador USF",
+  GESTOR: "Gestor do Distrito",
+};
+
+export const PAPEIS_GESTAO = [PAPEIS.COORDENADOR, PAPEIS.GESTOR];
