@@ -18,8 +18,7 @@
 8. [Pré-requisitos](#8-pré-requisitos)
 9. [Instalação, configuração e execução](#9-instalação-configuração-e-execução)
 10. [Variáveis de ambiente](#10-variáveis-de-ambiente)
-11. [Proteção de dados](#11-proteção-de-dados)
-12. [Equipe](#12-equipe)
+11. [Equipe](#11-equipe)
 
 ## 1. Descrição do projeto
  
@@ -86,43 +85,201 @@ Desenvolver um web app para registro de alertas territoriais de saúde em campo 
 | Supabase (PostgreSQL) | Banco de dados, autenticação e RLS |
 | @supabase/supabase-js | Integração do front-end com o Supabase |
 | CSS puro | Estilização e responsividade |
-| ESLint | Padronização e lint de código |
+| ESLint | Padronização de código |
 | Git e GitHub | Versionamento de código |
-| [Trello / GitHub Projects] | Gestão de tarefas e acompanhamento |
 
-## Equipe
+## 7. Arquitetura da solução
 
-* **Ponte Saúde**
-* **Integrantes e Responsabilidades:**
-  * **Pedro Henrique Félix da Fonseca** — Líder do Projeto, Desenvolvedor front-end em React.
-  * **Julya** — Desenvolvedora e Gestora de Requisitos.
-  * **Pedro Queiroz** — Modelagem do banco de dados, dados simulados e integração com o Supabase.
+A aplicação é uma *Single Page Application* (SPA) em React que se comunica diretamente com o Supabase, sem necessidade de servidor *back-end* próprio. As permissões são reforçadas no banco de dados por políticas de *Row Level Security* (RLS), garantindo que as regras de acesso funcionem mesmo em requisições diretas fora da interface.
 
+```text
+Navegador (React + React Router)
+        |
+        |  @supabase/supabase-js (chave pública / anon key)
+        v
+Supabase
+  ├── Auth: login por e-mail e senha
+  ├── API REST sobre o PostgreSQL
+  └── PostgreSQL com RLS: tabelas `perfis` e `ocorrencias`
 
+  pontesaude/
+  src/
+    components/
+      Layout.jsx            # Cabeçalho, navegação e rodapé
+      RotaProtegida.jsx     # Bloqueio de rotas conforme o perfil
+      CardKpi.jsx           # Cartão de indicador (KPI)
+      ModalDetalhes.jsx     # Modal com detalhes completos do alerta
+    config/
+      app.js                # Nome e subtítulo da plataforma
+    contexts/
+      AuthContext.js        # Contexto e hook `useAuth`
+      AuthProvider.jsx      # Gerenciamento de sessão, login e logout
+    data/
+      constantes.js         # Distritos, tipos, prioridades, status e papéis
+    pages/
+      LoginPage.jsx         # Tela de login
+      RegistroPage.jsx      # Formulário de coleta em campo
+      AdminPage.jsx         # Painel de acompanhamento e gestão
+    services/
+      supabase.js           # Inicialização do cliente Supabase
+      ocorrencias.js        # Operações de listar, criar e atualizar alertas
+    App.jsx                 # Definição de rotas
+    main.jsx                # Ponto de entrada da aplicação
+    index.css               # Estilos globais e responsividade
+```
 
-## Objetivo da Solução e Público Beneficiado
+### Modelo de dados
 
-* **Objetivo:** Criar um web app para que os agentes registrem alertas territoriais de saúde em campo e os gestores acompanhem esses dados em um painel integrado, orientando a tomada de decisão e a distribuição de recursos entre os 8 Distritos Sanitários (DS I a DS VIII).
+**Tabela `ocorrencias`**
 
-* **Público Beneficiado:** 
-- **Agentes Comunitários de Saúde (ACS):** registram alertas da sua microárea pelo celular, com poucos toques.
-- **Coordenadores das Unidades de Saúde da Família (USF):** recebem os alertas, fazem a triagem e organizam o atendimento local.
-- **Gestores e supervisores dos Distritos Sanitários:** acompanham os indicadores por território e decidem onde direcionar equipes, insumos e campanhas.
-- **População dos bairros atendidos**, beneficiada por respostas mais rápidas e mais bem direcionadas.
+| Coluna | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | `bigint` / `identity` | Identificador único do alerta |
+| `distrito` | `text` | Distrito Sanitário (`DS I` a `DS VIII`) |
+| `bairro` | `text` | Bairro onde o alerta foi identificado |
+| `tipo_alerta` | `text` | Categoria ou tipo do alerta territorial |
+| `prioridade` | `text` | Nível de prioridade (`Baixa`, `Média`, `Alta` ou `Crítica`) |
+| `referencia` | `text` | Ponto de referência ou microárea |
+| `descricao` | `text` | Relato objetivo da situação (sem dados pessoais) |
+| `status` | `text` | Estado atual (`Pendente`, `Em triagem` ou `Resolvido`) |
+| `data_criacao` | `timestamptz` | Data e hora de criação geradas automaticamente |
+| `criado_por` | `uuid` | Identificador do usuário autenticado que criou o registro |
 
-## Funcionalidades Previstas (Versão 1.0)
+**Tabela `perfis`**
 
-1. **Coleta de campo:** Formulário para o ACS registrar alertas com distrito sanitário, bairro, tipo de alerta, nível de prioridade, ponto de referência e descrição, sem dados pessoais de pacientes.
-2. **Painel integrado:** Indicadores no topo (total de registros, alertas de prioridade crítica e demandas resolvidas) e filtros por distrito sanitário, tipo de alerta e prioridade.
-3. **Fila de acompanhamento:** Fila de Acompanhamento em Tabela: Lista ordenada das ocorrências mais recentes para a mais antiga, com selo visual de prioridade e alteração de status na própria linha (Pendente pelo ACS, Em triagem pela USF e Resolvido pelo Distrito).
-4. **Detalhes da ocorrência:** Botão que abre uma janela com informações do alerta, incluindo ponto de referência e descrição.
-5. **Acesso por perfil:** Login com identificação do profissional e visualização para cada nível de atuação (ACS, coordenador de USF e gestor do distrito).
+| Coluna | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | `uuid` | Chave vinculada ao usuário na autenticação do Supabase (`auth.users`) |
+| `nome` | `text` | Nome exibido no sistema |
+| `papel` | `text` | Perfil de acesso (`ACS`, `Coordenador USF` ou `Gestor do Distrito`) |
 
-## Tecnologias previstas
+### Perfis e permissões
 
-- **Front-end:** React com Vite, React Router e CSS
-- **Banco de dados e autenticação:** Supabase
-- **Controle de versão:** Git e GitHub
-- **Gestão do projeto:** TRELLO
-- **Hospedagem:** a definir
+| Ação | ACS | Coordenador USF | Gestor do Distrito |
+| :--- | :--- | :--- | :--- |
+| Registrar alerta de campo | Sim | Sim | Sim |
+| Acessar o painel e a lista de alertas | Não | Sim | Sim |
+| Alterar status entre *Pendente* e *Em triagem* | Não | Sim | Sim |
+| Marcar alerta como *Resolvido* | Não | Não | Sim |
 
+## 8. Pré-requisitos
+
+- **Node.js** (versão LTS recente) e **npm**
+- **Git**
+- Conta no **Supabase** (`supabase.com`)
+- Navegador web atualizado
+
+## 9. Instalação, configuração e execução
+ 
+### 9.1 Clonar e instalar
+ 
+```bash
+git clone [URL-DO-REPOSITORIO]
+cd [NOME-DO-REPOSITORIO]/pontesaude
+npm install
+```
+ 
+### 9.2 Criar o projeto no Supabase
+ 
+1. Crie um projeto no Supabase.
+2. Abra o **SQL Editor** e execute o script abaixo, que cria as tabelas, a função de papel e as regras de acesso:
+ 
+```sql
+create table perfis (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nome text not null,
+  papel text not null check (papel in ('ACS','Coordenador USF','Gestor do Distrito'))
+);
+ 
+alter table perfis enable row level security;
+ 
+create policy "ver proprio perfil" on perfis
+  for select to authenticated using (id = auth.uid());
+ 
+create function public.papel_atual() returns text
+language sql stable security definer set search_path = public as $$
+  select papel from public.perfis where id = auth.uid()
+$$;
+ 
+create table ocorrencias (
+  id bigint generated always as identity primary key,
+  distrito text not null check (distrito in ('DS I','DS II','DS III','DS IV','DS V','DS VI','DS VII','DS VIII')),
+  bairro text not null,
+  tipo_alerta text not null,
+  prioridade text not null check (prioridade in ('Baixa','Média','Alta','Crítica')),
+  referencia text,
+  descricao text not null,
+  status text not null default 'Pendente (ACS)' check (status in ('Pendente (ACS)','Em Triagem (USF)','Resolvido (Distrito)')),
+  data_criacao timestamptz not null default now(),
+  criado_por uuid default auth.uid() references auth.users(id)
+);
+ 
+alter table ocorrencias enable row level security;
+ 
+create policy "equipe cria alertas" on ocorrencias
+  for insert to authenticated
+  with check (papel_atual() is not null);
+ 
+create policy "gestao le alertas" on ocorrencias
+  for select to authenticated
+  using (papel_atual() in ('Coordenador USF','Gestor do Distrito'));
+ 
+create policy "gestao atualiza alertas" on ocorrencias
+  for update to authenticated
+  using (papel_atual() in ('Coordenador USF','Gestor do Distrito'))
+  with check (
+    papel_atual() = 'Gestor do Distrito'
+    or (papel_atual() = 'Coordenador USF' and status in ('Pendente (ACS)','Em Triagem (USF)'))
+  );
+```
+ 
+### 9.3 Criar os usuários e os perfis
+ 
+1. No Supabase, abra **Authentication**, depois **Users**, e use **Add user** com **Create new user** para criar um usuário de cada perfil, marcando **Auto Confirm User**.
+2. Desative o cadastro aberto de novos usuários nas configurações de autenticação.
+3. No **SQL Editor**, vincule cada usuário ao seu perfil, trocando os e-mails pelos criados:
+ 
+```sql
+insert into perfis (id, nome, papel)
+select id, 'Nome do ACS', 'ACS' from auth.users where email = 'email-do-acs';
+ 
+insert into perfis (id, nome, papel)
+select id, 'Nome do Coordenador', 'Coordenador USF' from auth.users where email = 'email-do-coordenador';
+ 
+insert into perfis (id, nome, papel)
+select id, 'Nome do Gestor', 'Gestor do Distrito' from auth.users where email = 'email-do-gestor';
+```
+ 
+### 9.4 Configurar as variáveis de ambiente
+ 
+Veja a seção 10.
+ 
+### 9.5 Executar
+ 
+```bash
+npm run dev
+```
+ 
+O sistema abre em `http://localhost:5173`. Se o Vite se comportar de forma estranha após instalar pacotes ou não funcionar, use `npm run dev -- --force`.
+
+## 10. Variáveis de ambiente
+ 
+O projeto lê o endereço e a chave pública do Supabase de variáveis de ambiente. Nenhuma credencial é gravada no código-fonte.
+ 
+1. Na pasta `pontesaude`, crie um arquivo chamado `.env.local`, ao lado do `package.json`.
+2. Preencha com os dados do seu projeto, que ficam em **Project Settings**, **API**, no Supabase:
+ 
+```
+VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-publishable-key
+```
+
+## 11. Equipe
+
+* **Projeto:** Ponte Saúde
+
+| Nome completo | Matrícula | Principais contribuições |
+| :--- | :--- | :--- |
+| Pedro Henrique Félix da Fonseca | 01528288 | Líder do projeto, coordenação, estrutura do repositório, desenvolvimento do front-end em React, autenticação e perfis de acesso |
+| Julya Sally Marques de Souza | 01616110 | Desenvolvimento e gestão de requisitos |
+| Pedro Queiroz | 01566248 | Modelagem do banco de dados, dados simulados e integração com o Supabase |
