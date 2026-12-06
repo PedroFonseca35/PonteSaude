@@ -260,11 +260,9 @@ Veja a seção 10.
 npm run dev
 ```
  
-O sistema abre em `http://localhost:5173`. Se o Vite se comportar de forma estranha após instalar pacotes ou não funcionar, use `npm run dev -- --force`.
+O sistema abre em `http://localhost:5173`. Se após instalar pacotes não funcionar, use `npm run dev -- --force`.
 
 ## 10. Variáveis de ambiente
- 
-O projeto lê o endereço e a chave pública do Supabase de variáveis de ambiente. Nenhuma credencial é gravada no código-fonte.
  
 1. Na pasta `pontesaude`, crie um arquivo chamado `.env.local`, ao lado do `package.json`.
 2. Preencha com os dados do seu projeto, que ficam em **Project Settings**, **API**, no Supabase:
