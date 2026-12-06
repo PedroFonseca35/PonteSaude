@@ -62,7 +62,33 @@ Desenvolver um web app para registro de alertas territoriais de saúde em campo 
 - **Banco de dados e segurança:** persistência no Supabase (PostgreSQL) com políticas de *Row Level Security* (RLS) por perfil.
 - **Responsividade:** formulário adaptado para celular/tablet e painel para desktop.
 
+## 5. Funcionalidades pendentes
 
+- **Vínculo territorial:** associar cada perfil a um Distrito Sanitário para autopreencher o distrito do ACS e restringir a visualização do coordenador ao seu território.
+- **Gestão de usuários:** tela administrativa para cadastro e desativação de profissionais sem acesso direto ao Supabase.
+- **Recuperação de senha:** fluxo de redefinição de credenciais.
+- **Mapa territorial:** visualização geográfica da concentração de alertas por Distrito Sanitário.
+- **Suporte offline (PWA):** instalação como aplicativo e fila local para envio de alertas sob conexão instável.
+- **Integração com sistemas do SUS:** conexão com bases municipais e nacionais (e-SUS APS e SINAN).
+- **Exportação de relatórios:** geração de arquivos a partir dos dados filtrados no painel.
+- **Histórico de auditoria:** registro cronológico das alterações de status de cada alerta.
+- **Testes automatizados:** cobertura de testes para fluxos críticos e regras de acesso.
+- **Deploy:** publicação do sistema em ambiente de produção.
+- **Validação em campo:** testes de usabilidade e fluxo com ACS, coordenadores e gestores.
+
+## 6. Tecnologias
+
+| Tecnologia | Uso |
+| :--- | :--- |
+| React 19 | Interface baseada em componentes |
+| Vite 8 | Servidor de desenvolvimento e build |
+| React Router 7 | Roteamento e proteção por perfil |
+| Supabase (PostgreSQL) | Banco de dados, autenticação e RLS |
+| @supabase/supabase-js | Integração do front-end com o Supabase |
+| CSS puro | Estilização e responsividade |
+| ESLint | Padronização e lint de código |
+| Git e GitHub | Versionamento de código |
+| [Trello / GitHub Projects] | Gestão de tarefas e acompanhamento |
 
 ## Equipe
 
