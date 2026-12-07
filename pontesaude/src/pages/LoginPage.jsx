@@ -37,9 +37,9 @@ export default function LoginPage() {
   return (
     <section className="pagina-login">
       <p className="eyebrow">Saúde pública · Recife</p>
-      <h1>Gestão que começa no território</h1>
+      <h1>Plataforma de Gestão Territorial</h1>
       <p className="subtitulo">
-        Entre para registrar alertas de campo e acompanhar as demandas dos Distritos Sanitários.
+        Acesse para registrar ocorrências e acompanhar triagens.
       </p>
 
       <form className="cartao" onSubmit={handleSubmit}>

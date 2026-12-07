@@ -42,9 +42,9 @@ export default function RegistroPage() {
   return (
     <section className="pagina-registro">
       <p className="eyebrow">Vigilância e cuidado no território</p>
-      <h1>{APP_NOME} - Coleta de Campo (ACS)</h1>
+      <h1>Coleta de Campo (ACS)</h1>
       <p className="subtitulo">
-        Um alerta de campo conecta a necessidade local à resposta do distrito.
+        Preencha os dados da ocorrência para encaminhar ao distrito.
       </p>
 
       <form className="cartao" onSubmit={handleSubmit}>

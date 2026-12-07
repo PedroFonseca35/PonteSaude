@@ -82,9 +82,9 @@ export default function AdminPage() {
   return (
     <section>
       <p className="eyebrow">Inteligência territorial</p>
-      <h1>{APP_NOME} - Painel Integrado dos Distritos Sanitários (DS I a DS VIII)</h1>
+      <h1>Painel de Alertas</h1>
       <p className="subtitulo">
-        Acompanhe os alertas de campo e organize a resposta em cada território.
+        Distritos Sanitários do Recife (DS I a DS VIII)
       </p>
 
       <div className="filtros cartao">
